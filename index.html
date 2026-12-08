@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>YoutubeUploader — English Podcast Publisher</title>
+<meta name="description" content="YoutubeUploader: a local tool that publishes English-learning podcast videos to the author's YouTube channel.">
+<style>
+  :root {
+    --bg: #0f1115;
+    --panel: #171a21;
+    --text: #e8eaed;
+    --muted: #9aa0a6;
+    --accent: #ff4d4f;
+    --border: #262b33;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "PingFang SC", "Microsoft YaHei", sans-serif;
+  }
+  .wrap { max-width: 820px; margin: 0 auto; padding: 56px 24px 96px; }
+  header { border-bottom: 1px solid var(--border); padding-bottom: 28px; margin-bottom: 36px; }
+  h1 { font-size: 30px; margin: 0 0 8px; letter-spacing: -0.02em; }
+  .tagline { color: var(--muted); margin: 0; font-size: 17px; }
+  h2 { font-size: 21px; margin: 40px 0 14px; padding-top: 8px; letter-spacing: -0.01em; }
+  h3 { font-size: 17px; margin: 26px 0 8px; }
+  p, li { color: #c9ced6; }
+  a { color: #8ab4f8; }
+  .badge {
+    display: inline-block; background: var(--accent); color: #fff;
+    font-size: 12px; font-weight: 600; letter-spacing: 0.04em;
+    padding: 3px 10px; border-radius: 999px; margin-bottom: 16px;
+  }
+  .panel { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 22px 26px; margin: 20px 0; }
+  table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 15px; }
+  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; font-size: 13px; text-transform: uppercase; letter-spacing: 0.05em; }
+  td:first-child { white-space: nowrap; color: var(--muted); }
+  code { background: #22262e; padding: 2px 7px; border-radius: 5px; font-size: 13.5px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: #f0b8b5; }
+  pre { background: #22262e; padding: 16px 18px; border-radius: 10px; overflow-x: auto; border: 1px solid var(--border); }
+  pre code { background: none; padding: 0; color: #d5d9e0; font-size: 13px; line-height: 1.6; }
+  footer { margin-top: 64px; padding-top: 24px; border-top: 1px solid var(--border); color: var(--muted); font-size: 14px; }
+  .anchor { scroll-margin-top: 24px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <span class="badge">Personal-use app</span>
+  <h1>YoutubeUploader</h1>
+  <p class="tagline">A local command-line tool that publishes English-learning podcast episodes to a YouTube channel.</p>
+</header>
+
+<h2 id="about">What this app does</h2>
+<p>
+  <strong>YoutubeUploader</strong> is a personal publishing tool for English-learning
+  podcast videos. It talks to the <a href="https://developers.google.com/youtube/v3">YouTube Data API v3</a>
+  over a standard OAuth 2.0 desktop flow, and uploads a finished episode with its
+  title, description, tags, visibility and optional caption track.
+</p>
+<p>
+  The tool runs entirely on the author's own machine. It is not a website, not a
+  service, and it does not collect data from anyone. It requests exactly one
+  OAuth scope — <code>youtube.upload</code> — which permits uploading videos and
+  nothing else. It cannot read the channel, read analytics, read existing
+  videos, or delete anything.
+</p>
+
+<h2 id="features">Features</h2>
+<ul>
+  <li><strong>Resumable upload</strong> — files are sent in 8 MiB chunks; a dropped connection resumes from the last acknowledged byte instead of restarting.</li>
+  <li><strong>Automatic retry</strong> — transient <code>429</code> and <code>5xx</code> responses are retried with exponential backoff.</li>
+  <li><strong>Metadata from the episode folder</strong> — title, description and tags are read from the episode's <code>06_metadata.md</code>.</li>
+  <li><strong>Visibility control</strong> — <code>public</code>, <code>unlisted</code> or <code>private</code>, chosen per upload.</li>
+  <li><strong>Optional extras</strong> — a custom thumbnail and an SRT/VTT caption track.</li>
+  <li><strong>Processing wait</strong> — polls until YouTube finishes transcoding, then reports the final state.</li>
+</ul>
+
+<h2 id="data">Data and privacy</h2>
+<div class="panel">
+  <p><strong>What is stored:</strong> two local files in the tool's credential
+  directory &mdash; <code>client_secret.json</code> (the OAuth client) and
+  <code>token.json</code> (the authorized access and refresh token). Both live
+  only on the author's machine and are excluded from version control.</p>
+  <p><strong>What leaves the machine:</strong> only the video file being
+  uploaded, and its title, description and tags. Nothing else. The tool does
+  not send analytics, telemetry, crash reports, or user data of any kind.</p>
+  <p><strong>Who can access the channel:</strong> only the Google account that
+  completed the authorization flow. The token can be revoked at any time from
+  <a href="https://myaccount.google.com/permissions">myaccount.google.com/permissions</a>,
+  which immediately disables the tool.</p>
+</div>
+
+<h2 id="privacy" class="anchor">Privacy policy</h2>
+<p>
+  <strong>Last updated:</strong> the date this page was published.
+</p>
+<p>
+  This application is a personal tool operated by its author. It does not
+  operate a website, does not collect personal information from visitors, and
+  does not use cookies or advertising trackers.
+</p>
+<h3>Information you provide</h3>
+<p>
+  The only information the application collects is what you personally upload
+  to YouTube through it &mdash; a video file and the metadata you attach to it
+  (title, description, tags, and optionally a thumbnail and caption track).
+  That data is transmitted directly to YouTube and is governed by
+  <a href="https://policies.google.com/privacy">Google's Privacy Policy</a> and
+  the YouTube Terms of Service once published.
+</p>
+<h3>Information collected automatically</h3>
+<p>
+  None. The application has no analytics, no telemetry, no error reporting, and
+  no third-party dependencies that track usage.
+</p>
+<h3>Google account data</h3>
+<p>
+  The application authenticates with Google using the OAuth 2.0
+  <code>youtube.upload</code> scope. This scope grants the ability to upload
+  videos and nothing more. The application cannot read your channel
+  analytics, your existing videos, your playlists, or your personal data, and
+  it cannot delete or modify content it did not upload.
+</p>
+<h3>Local storage</h3>
+<p>
+  The OAuth client credentials and the authorized token are stored as local
+  files on the author's computer, in a directory excluded from version control.
+  They are never transmitted to any third party beyond Google's own
+  authentication servers.
+</p>
+<h3>Your rights and revocation</h3>
+<p>
+  You can revoke the application's access to your Google account at any time at
+  <a href="https://myaccount.google.com/permissions">myaccount.google.com/permissions</a>.
+  Revocation is immediate and permanent. You can also request deletion of any
+  video the application published by deleting it from YouTube Studio.
+</p>
+<h3>Contact</h3>
+<p>
+  Questions about this policy can be directed to the author via the GitHub
+  repository that hosts this page.
+</p>
+
+<h2 id="terms" class="anchor">Terms of service</h2>
+<p>
+  <strong>Last updated:</strong> the date this page was published.
+</p>
+<p>
+  This application is provided by its author for personal use, as-is and
+  without warranty of any kind, express or implied, including but not limited
+  to the warranties of merchantability, fitness for a particular purpose and
+  non-infringement.
+</p>
+<h3>Permitted use</h3>
+<p>
+  You may use the application to upload content to a YouTube channel that you
+  own or are authorized to manage. You are responsible for the content you
+  upload and for holding all necessary rights to it.
+</p>
+<h3>Content responsibility</h3>
+<p>
+  Any video published through this application is subject to
+  <a href="https://www.youtube.com/static?template=terms">YouTube's Terms of
+  Service</a> and Community Guidelines. The author of this application does not
+  review, endorse, or take responsibility for content uploaded by users, and
+  reserves the right to remove published content that violates those terms.
+</p>
+<h3>Availability</h3>
+<p>
+  The application is provided without any guarantee of availability or
+  continued maintenance. It depends on third-party services, notably the
+  YouTube Data API v3, whose availability and quota policy are controlled by
+  Google.
+</p>
+<h3>Limitation of liability</h3>
+<p>
+  To the maximum extent permitted by law, the author shall not be liable for
+  any indirect, incidental, special, consequential, or punitive damages, or for
+  any loss of data, arising out of or related to the use of this application.
+</p>
+
+<h2 id="api">API and licence</h2>
+<p>
+  Uploads are performed with the <a href="https://developers.google.com/youtube/v3">YouTube
+  Data API v3</a>. The API is used in accordance with
+  <a href="https://developers.google.com/youtube/terms/developer-policies">YouTube's
+  API Developer Policies</a>. The source code of this application is published
+  in the repository that hosts this page.
+</p>
+
+<footer>
+  <p>
+    YoutubeUploader &mdash; personal publishing tool for English-learning podcast videos.<br>
+    This page exists to satisfy Google OAuth app-domain requirements. It carries no advertising and no tracking.
+  </p>
+</footer>
+
+</div>
+</body>
+</html>
